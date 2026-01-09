@@ -11,7 +11,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
+    "start:fastmcp": "node dist/fastmcp-server.js",
     "dev": "tsx src/server.ts",
+    "dev:fastmcp": "tsx src/fastmcp-server.ts",
     "test": "npm run build && vitest",
     "test:unit": "vitest run --config vitest.config.unit.ts",
     "test:e2e": "npm run build && vitest run --config vitest.config.e2e.ts",
@@ -21,6 +23,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.11.2",
+    "dotenv": "^16.5.0",
+    "fastmcp": "^3.25.4",
     "zod": "^3.24.4"
   },
   "type": "module",

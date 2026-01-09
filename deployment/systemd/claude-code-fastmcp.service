@@ -1,0 +1,43 @@
+[Unit]
+Description=Claude Code MCP FastMCP HTTP Server
+Documentation=https://github.com/steipete/claude-code-mcp
+After=network.target
+
+[Service]
+Type=simple
+User=claude
+Group=claude
+WorkingDirectory=/opt/claude-code-mcp
+
+# Environment file for configuration
+EnvironmentFile=/etc/claude-code-mcp/fastmcp.env
+
+# Node.js path (adjust if using nvm)
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+
+# Start the FastMCP server
+ExecStart=/usr/bin/node /opt/claude-code-mcp/dist/fastmcp-server.js
+
+# Restart policy
+Restart=always
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=claude-code-fastmcp
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ReadWritePaths=/workspace/users
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target

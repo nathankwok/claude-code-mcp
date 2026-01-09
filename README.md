@@ -271,6 +271,63 @@ The server's behavior can be customized using these environment variables:
 
 These can be set in your shell environment or within the `env` block of your `mcp.json` server configuration (though the `env` block in `mcp.json` examples was removed for simplicity, it's still a valid way to set them for the server process if needed).
 
+## Remote HTTP Mode (FastMCP)
+
+In addition to the standard stdio transport, this server supports remote deployment via HTTP using FastMCP. This enables:
+
+- **Remote access** - Deploy on AWS EC2 or any cloud server
+- **Multi-user support** - Isolated workspaces per user via `x-user-id` header
+- **API key authentication** - Secure access with `x-api-key` header
+- **Rate limiting** - Built-in request throttling
+- **Quota management** - Per-user workspace size and file limits
+
+### Quick Start (Local Development)
+
+```bash
+# Copy sample config
+cp .env.sample .env
+
+# Edit .env and set API_KEY (min 32 chars)
+# Generate: openssl rand -base64 32
+
+# Run FastMCP server
+npm run dev:fastmcp
+```
+
+The server starts at `http://localhost:3000/mcp` with health check at `/health`.
+
+### Client Configuration
+
+```json
+{
+  "mcpServers": {
+    "claude-code-remote": {
+      "url": "https://your-server.com/mcp",
+      "headers": {
+        "x-api-key": "your-api-key-here",
+        "x-user-id": "your-username"
+      }
+    }
+  }
+}
+```
+
+### Additional Tools (HTTP Mode)
+
+When running in HTTP mode, these additional tools are available:
+
+| Tool | Description |
+|------|-------------|
+| `file_upload` | Upload files to your workspace (UTF-8 or Base64) |
+| `file_download` | Download files from your workspace |
+| `file_list` | List files with optional pattern filter |
+| `file_delete` | Delete files from your workspace |
+| `workspace_info` | Get workspace quota and usage info |
+
+### Production Deployment
+
+For production deployment on AWS EC2 or other servers, see the [Deployment Guide](./deployment/README.md).
+
 ## Contributing
 
 Contributions are welcome! Please refer to the [Local Installation & Development Setup Guide](./docs/local_install.md) for details on setting up your environment.
