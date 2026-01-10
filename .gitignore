@@ -24,3 +24,15 @@ coverage/
 # IDE
 .vscode/
 .idea/
+
+# Deployment state files (contain instance-specific data)
+deployment/provision-state.json
+
+# Terraform state and backups
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# SSH keys (should never be committed)
+*.pem

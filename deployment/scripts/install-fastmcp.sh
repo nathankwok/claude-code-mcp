@@ -11,6 +11,7 @@ CONFIG_DIR="/etc/claude-code-mcp"
 WORKSPACE_DIR="/workspace/users"
 SERVICE_USER="claude"
 NODE_VERSION="20"
+CLAUDE_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN:-}"  # OAuth token for Claude CLI (optional)
 
 # Colors for output
 RED='\033[0;31m'
@@ -65,7 +66,14 @@ fi
 log_info "Creating directories..."
 mkdir -p ${INSTALL_DIR}
 mkdir -p ${CONFIG_DIR}
+
+# IDEMPOTENT: Handle workspace directory (may be on EBS mount)
+# Reason: The /workspace directory may already exist as an EBS mount point
+if mountpoint -q /workspace 2>/dev/null; then
+    log_info "Detected EBS volume mounted at /workspace"
+fi
 mkdir -p ${WORKSPACE_DIR}
+chmod 755 /workspace 2>/dev/null || true
 
 # Clone or copy application
 log_info "Installing application..."
@@ -102,6 +110,10 @@ if [ ! -f "${CONFIG_DIR}/fastmcp.env" ]; then
 
 # API Key (REQUIRED - keep this secret!)
 API_KEY=${API_KEY}
+
+# Claude CLI OAuth Token (REQUIRED - keep this secret!)
+# This token is used by the Claude CLI to authenticate with Anthropic
+CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_TOKEN}
 
 # Server settings
 PORT=3000
@@ -152,6 +164,13 @@ cp ${INSTALL_DIR}/deployment/systemd/claude-code-fastmcp.service /etc/systemd/sy
 systemctl daemon-reload
 systemctl enable claude-code-fastmcp
 
+# Make update script executable
+# Reason: Update script allows updating the server code without full reinstall
+if [[ -f "${INSTALL_DIR}/deployment/scripts/update-server.sh" ]]; then
+    chmod +x "${INSTALL_DIR}/deployment/scripts/update-server.sh"
+    log_info "Update script installed at ${INSTALL_DIR}/deployment/scripts/update-server.sh"
+fi
+
 # Start service
 log_info "Starting service..."
 systemctl start claude-code-fastmcp
@@ -185,11 +204,25 @@ echo "Health Check:   http://YOUR_IP:3000/health"
 echo ""
 echo "API Key is in: ${CONFIG_DIR}/fastmcp.env"
 echo ""
+echo "To update to latest code:"
+echo "  sudo ${INSTALL_DIR}/deployment/scripts/update-server.sh"
+echo ""
 log_warn "Remember to configure your firewall and consider using Nginx for HTTPS!"
 echo ""
-log_info "=== Claude CLI Authentication ==="
-echo "To authenticate Claude CLI for the service user, run:"
-echo "  sudo -u ${SERVICE_USER} claude"
-echo ""
-echo "The auth token will be saved to: ${INSTALL_DIR}/.claude/"
-echo "This only needs to be done once - the token persists across reboots."
+if [ -z "${CLAUDE_TOKEN}" ]; then
+    log_warn "=== Claude CLI Authentication Required ==="
+    echo "CLAUDE_CODE_OAUTH_TOKEN was not provided during installation."
+    echo "You have two options to authenticate:"
+    echo ""
+    echo "Option 1: Set the OAuth token in the environment file:"
+    echo "  1. Add CLAUDE_CODE_OAUTH_TOKEN=your-token to ${CONFIG_DIR}/fastmcp.env"
+    echo "  2. Restart the service: sudo systemctl restart claude-code-fastmcp"
+    echo ""
+    echo "Option 2: Authenticate manually (legacy method):"
+    echo "  sudo -u ${SERVICE_USER} claude"
+    echo "  (Token will be saved to ${INSTALL_DIR}/.claude/)"
+else
+    log_info "=== Claude CLI Authentication ==="
+    echo "CLAUDE_CODE_OAUTH_TOKEN has been configured in ${CONFIG_DIR}/fastmcp.env"
+    echo "The Claude CLI will use this token automatically - no manual authentication needed!"
+fi
