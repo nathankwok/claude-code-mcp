@@ -642,7 +642,7 @@ echo \"=== Installation completed at \$(date) ===\"
         --security-group-ids "${SG_ID}" \
         --subnet-id "${SUBNET_ID}" \
         --user-data "${USER_DATA}" \
-        --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":30,"VolumeType":"gp3","DeleteOnTermination":true,"Encrypted":true}}]' \
+        --block-device-mappings '[{"DeviceName":"/dev/sda1","Ebs":{"VolumeSize":15,"VolumeType":"gp3","DeleteOnTermination":true,"Encrypted":true}}]' \
         --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=${INSTANCE_NAME}}]" \
         --query 'Instances[0].InstanceId' \
         --output text \

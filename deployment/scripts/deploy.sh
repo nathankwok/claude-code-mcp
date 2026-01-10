@@ -21,7 +21,7 @@ log_step() { echo -e "${BLUE}[STEP]${NC} $1"; }
 
 # Default values
 AWS_PROFILE="${AWS_PROFILE:-default}"
-AWS_REGION="${AWS_REGION:-us-west-2}"
+AWS_REGION="${AWS_REGION:-us-west-1}"
 SKIP_SSO_LOGIN="${SKIP_SSO_LOGIN:-false}"
 
 usage() {
@@ -31,7 +31,7 @@ usage() {
     echo ""
     echo "Options:"
     echo "  -p, --profile PROFILE    AWS SSO profile name (default: default)"
-    echo "  -r, --region REGION      AWS region (default: us-west-2)"
+    echo "  -r, --region REGION      AWS region (default: us-west-1)"
     echo "  -s, --skip-sso           Skip AWS SSO login prompt"
     echo "  -a, --auto-approve       Auto-approve Terraform apply"
     echo "  -h, --help               Show this help message"
@@ -153,7 +153,7 @@ aws_profile = "${AWS_PROFILE}"
 
 # Instance configuration
 instance_type    = "t3.medium"
-root_volume_size = 30
+root_volume_size = 15
 
 # SSH key
 key_name         = "claude-code-mcp-key"

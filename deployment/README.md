@@ -120,7 +120,7 @@ aws_profile = "your-sso-profile"
 
 # Instance configuration
 instance_type    = "t3.medium"    # Options: t3.small, t3.medium, t3.large
-root_volume_size = 30             # GB (OS volume)
+root_volume_size = 15             # GB (OS volume)
 data_volume_size = 10             # GB (workspace volume, mounted at /workspace)
 
 # SSH key location
